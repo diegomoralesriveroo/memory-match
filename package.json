@@ -10,6 +10,15 @@
     "dev:angular": "npm run start -w web-angular",
     "dev:react": "npm run dev -w web-react",
     "build:angular": "npm run build -w web-angular",
-    "build:react": "npm run build -w web-react"
+    "build:react": "npm run build -w web-react",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
   }
 }
