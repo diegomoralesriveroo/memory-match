@@ -23,4 +23,23 @@ describe("createGame", () => {
 
     expect(game.cards.every((card) => !card.isMatched)).toBe(true);
   });
+
+  it("should reject an empty list of pairs", () => {
+    expect(() => createGame([])).toThrow("At least one pair is required");
+  });
+
+  it("should reject duplicate pair IDs", () => {
+    expect(() => createGame(["cat", "cat"])).toThrow("Pair IDs must be unique");
+  });
+
+  it("should shuffle the cards", () => {
+    const game = createGame(["cat", "dog"], () => 0);
+
+    expect(game.cards.map((card) => card.id)).toEqual([
+      "card-2",
+      "card-3",
+      "card-4",
+      "card-1",
+    ]);
+  });
 });
