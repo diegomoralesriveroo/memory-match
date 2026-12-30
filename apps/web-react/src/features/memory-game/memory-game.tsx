@@ -1,63 +1,40 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  calculateNextState,
-  createGame,
-  resolveMismatch,
-} from "@memory-match/game-engine";
-import type { GameState } from "@memory-match/game-engine";
+import { useState } from "react";
 import { GameBoard } from "./components/game-board";
+import { useMemoryGame } from "./hooks/use-memory-game";
+import { GameControls } from "./components/game-controls";
 
 export function MemoryGame() {
-  const [game, setGame] = useState<GameState | null>(null);
+  //const [game, setGame] = useState<GameState | null>(null);
+  const [revealDelayMs, setRevealDelayMs] = useState(800);
 
-  const phase = game?.phase;
-
-  useEffect(() => {
-    if (phase?.kind !== "resolving-mismatch") {
-      return;
-    }
-
-    const timeoutId = setTimeout(() => {
-      setGame((currentGame) => {
-        if (!currentGame || currentGame.phase !== phase) {
-          return currentGame;
-        }
-
-        return resolveMismatch(currentGame);
-      });
-    }, 800);
-
-    return () => clearTimeout(timeoutId);
-  }, [phase]);
-
-  function startGame() {
-    setGame(createGame(["cat", "dog", "bird", "fox"]));
-  }
-
-  function handleCardSelect(cardId: string) {
-    setGame((currentGame) => {
-      if (!currentGame) {
-        return currentGame;
-      }
-
-      return calculateNextState(currentGame, cardId);
-    });
-  }
+  const { game, startGame, handleCardSelect } = useMemoryGame(revealDelayMs);
 
   return (
-    <section>
-      <button type="button" onClick={startGame}>
-        Start game
-      </button>
+    <section className="mx-auto max-w-lg space-y-4 p-6">
+      <h1 className="text-2xl font-bold">Memory Match</h1>
+
+      <GameControls
+        hasGame={game !== null}
+        revealDelayMs={revealDelayMs}
+        delayDisabled={game?.phase.kind === "resolving-mismatch"}
+        onStartGame={() => startGame(["cat", "dog", "bird", "fox"])}
+        onRevealDelayChange={setRevealDelayMs}
+      />
 
       {game && (
-        <div>
-          <p>Cards: {game.cards.length}</p>
+        <>
           <p>Moves: {game.moves}</p>
+
           <GameBoard game={game} onCardSelect={handleCardSelect} />
-        </div>
+
+          <p role="status" className="font-semibold text-green-600">
+            {game.phase.kind === "completed"
+              ? `You won in ${game.moves} moves!`
+              : ""}
+          </p>
+        </>
       )}
     </section>
   );
