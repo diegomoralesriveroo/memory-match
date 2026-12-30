@@ -40,8 +40,9 @@
 
 .front {
   background: #f1f5f9;
-  color: #0f172a;
   transform: rotateY(180deg);
+  font-size: 2.5rem;
+  font-family: var(--font-emoji);
 }
 
 .card[data-matched="true"] .front {
